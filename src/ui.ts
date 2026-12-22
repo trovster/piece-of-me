@@ -10,6 +10,7 @@ import { keeping, load, loadPhotoOf, remove, save, savePhoto, shelf } from './st
 import type { Saved } from './store.ts'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+const UNSAVED = 'This browser won’t let us save, so finish it in one go.'
 const HOW: Record<Mode, [name: string, what: string]> = {
   easy: ['Easy', 'Every piece is face up and the right way round.'],
   medium: ['Medium', 'They land in a pile, and some are face down.'],
@@ -181,7 +182,7 @@ export class UI {
     void navigator.storage?.persist?.()
     if (!sample) await pack(photo).then((bytes) => savePhoto(id, bytes)).catch(console.warn)
     await this.keep(true)
-    if (!keeping) this.toast('This browser won’t let us save, so finish it in one go.', 7)
+    if (!keeping) this.toast(UNSAVED, 7)
   }
   private play(fresh: boolean) {
     const { puzzle } = this.saved!, done = !puzzle.loose.length
@@ -206,7 +207,9 @@ export class UI {
     clearTimeout(picture ? this.picturing : undefined)
     if (picture) saved.picture = this.game.picture() || saved.picture
     saved.updated = Date.now()
+    const kept = keeping
     await save(saved)
+    if (kept && !keeping) this.toast(UNSAVED, 7)
   }
 
   /** Puts the saved puzzles on the shelf. */
