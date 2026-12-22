@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Piece of Me" />
+    <meta name="application-name" content="Piece of Me" />
+    <meta name="theme-color" content="#5b3a52" />
+    <meta name="description" content="Your photos, in pieces. Put them back together." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Piece of Me" />
+    <meta property="og:title" content="Piece of Me" />
+    <meta property="og:description" content="Your photos, in pieces. Put them back together." />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:image" content="__SITE_URL__assets/img/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Piece of Me. A half-finished jigsaw of a snowy lantern, with loose pieces scattered on plum felt." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Piece of Me" />
+    <meta name="twitter:description" content="Your photos, in pieces. Put them back together." />
+    <meta name="twitter:image" content="__SITE_URL__assets/img/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Piece of Me. A half-finished jigsaw of a snowy lantern, with loose pieces scattered on plum felt." />
+    <link rel="canonical" href="__SITE_URL__" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%assets/ui/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%assets/ui/apple-touch-icon.png" />
+    <!-- startup images -->
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #5b3a52; }
+      /* Dead centre: continues straight on from the iOS launch image (scripts/startup-images.py draws the logo the same width). */
+      #splash { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; background: #5b3a52; transition: opacity 0.4s; }
+      #splash.done { opacity: 0; pointer-events: none; }
+      #splash img { width: min(68vw, 360px, 80vh); height: auto; }
+      .standalone #splash { position: absolute; height: var(--app-h, 100%); }
+    </style>
+    <title>Piece of Me — Your photos, in pieces</title>
+    <script>
+      // iPhones zoom in on a quick second tap, whatever touch-action, dblclick or the viewport tag say. Only cancelling the tap
+      // stops it. That loses its click, so pass one on if it was on a control. Text boxes and menus are left alone.
+      {
+        let last = -1000, cancelled = false
+        const control = (e) => e.target.closest('button, a, label, input, select, textarea')
+        addEventListener('touchstart', (e) => {
+          cancelled = e.timeStamp - last < 400 && e.cancelable && !control(e)?.matches('select, textarea, input:not([type=radio])')
+          if (cancelled) e.preventDefault()
+        }, { passive: false })
+        addEventListener('touchend', (e) => {
+          last = e.cancelable ? e.timeStamp : -1000 // not after a scroll, so quick flicks still scroll
+          if (!cancelled) return
+          e.preventDefault()
+          const touch = e.changedTouches[0], on = control(e)
+          if (on && !on.disabled && on.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+            on.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+          }
+        }, { passive: false })
+      }
+    </script>
+  </head>
+  <body>
+    <div id="splash" role="status" aria-label="Loading"><img src="%BASE_URL%assets/ui/logo.webp" alt="Piece of Me" width="1200" height="837" /></div>
+    <div id="app" data-screen="home">
+      <canvas id="table" tabindex="0" role="application" aria-label="The jigsaw table. Tab chooses a piece, Enter turns it over or picks it up, the arrow keys move it and Escape leaves."></canvas>
+      <div id="area"></div>
+      <p id="live" class="hidden" aria-live="polite"></p>
+
+      <main id="home" class="screen">
+        <div class="column">
+          <h1><img src="%BASE_URL%assets/ui/logo.webp" alt="Piece of Me" width="1200" height="837" /></h1>
+          <p class="tagline">Your photos, in pieces.<br />Put them back together.</p>
+          <label class="main"><input id="file" type="file" accept="image/*" /><span>Choose a photo</span></label>
+          <p class="note"><span class="mouse">You can drop or paste one, too. </span>Your photos stay on this device.</p>
+          <section id="shelf" hidden>
+            <h2>On the shelf</h2>
+            <ul></ul>
+          </section>
+          <section>
+            <h2>Or borrow one of ours</h2>
+            <div id="samples"></div>
+          </section>
+        </div>
+      </main>
+
+      <main id="setup" class="screen">
+        <form class="card">
+          <div class="photo"><canvas id="preview" role="img"></canvas></div>
+          <div class="options">
+            <fieldset id="levels">
+              <legend>How long have you got?</legend>
+            </fieldset>
+            <fieldset id="modes">
+              <legend>How hard?</legend>
+              <div></div>
+              <p></p>
+            </fieldset>
+            <p id="keep" class="note" hidden>Safari clears saved puzzles after a week away. To keep them, add this game to your Home Screen and start there.</p>
+            <div class="go">
+              <button id="cancel" type="button">Back</button>
+              <button class="main" type="submit">Tip them out</button>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <nav id="bar" aria-label="Game">
+        <button id="leave" type="button" aria-label="Leave it for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+        <p id="count"></p>
+        <button id="whole" type="button" aria-label="See the whole table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" /></svg></button>
+        <button id="mute" type="button" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3" /></svg></button>
+      </nav>
+
+      <section id="done" aria-labelledby="well">
+        <h2 id="well"></h2>
+        <div class="go">
+          <button id="again" type="button">Do it again</button>
+          <button id="new" class="main" type="button">New jigsaw</button>
+        </div>
+      </section>
+
+      <p id="toast" role="status"></p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
