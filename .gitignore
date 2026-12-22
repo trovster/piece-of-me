@@ -25,3 +25,7 @@ IDEAS.md
 concepts/
 .agents/
 skills-lock.json
+
+# Made by the scripts
+public/assets/startup/
+brand/*.png

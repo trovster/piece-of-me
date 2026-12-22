@@ -56,7 +56,7 @@ export class Input {
     this.fingers.set(e.pointerId, { x, y, fromX: x, fromY: y, at: e.timeStamp })
     if (this.fingers.size === 1) {
       this.main = e.pointerId; this.moved = this.twisted = false
-      this.mode = game.grab(x, y, e.pointerType === 'mouse' ? 6 : 22) ? 'piece' : 'pan'
+      this.mode = game.grab(x, y, e.pointerType === 'mouse' ? 0 : 24) ? 'piece' : 'pan'
     } else if (this.fingers.size === 2) {
       const first = this.fingers.get(this.main)
       // Two fingers landing together are a pinch, even if the first came down on a piece.

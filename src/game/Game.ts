@@ -8,7 +8,7 @@ import type { Look } from './Pieces.ts'
 import type { Sound } from './Sound.ts'
 
 export const FELT = '#5b3a52'
-interface Move { from: Look; to: Look; t: number; dur: number; /** How long it takes to land, if not all of `dur`. */ fall?: number; /** How high it hops on the way. */ hop: number; done?: () => void; land?: () => void; spinning?: boolean }
+interface Move { from: Look; to: Look; t: number; dur: number; /** How long it takes to land, if not all of `dur`. */ fall?: number; /** How high it hops on the way. */ hop: number; done?: () => void; land?: () => void }
 interface View { scale: number; x: number; y: number }
 interface Hooks {
   /** Something was moved, so the puzzle needs saving. */
@@ -167,11 +167,11 @@ export class Game {
   get holding() { return this.hand !== null }
   get turns() { return this.puzzle?.mode === 'hard' }
 
-  /** Takes hold of the piece at a point, if there is one. */
-  grab(px: number, py: number, slack: number) {
+  /** Takes hold of the piece at a point, if there is one. Small pieces can be taken from `radius` pixels away, but big ones don't need it. */
+  grab(px: number, py: number, radius: number) {
     const z = this.puzzle
     if (!z || !this.pieces || this.ended || this.hand) return false
-    const p = this.at(px, py), i = pick(z, this.pieces.points, p.x, p.y, slack / this.view.scale)
+    const p = this.at(px, py), i = pick(z, this.pieces.points, p.x, p.y, Math.max(4, radius - this.view.scale / 2) / this.view.scale)
     if (i < 0) return false
     this.take(i, p.x, p.y, false)
     this.carry(px, py)

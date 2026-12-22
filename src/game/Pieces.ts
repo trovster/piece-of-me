@@ -94,22 +94,24 @@ export class Pieces {
 
   /** Draws a loose piece. `g` is already in table units. */
   draw(g: CanvasRenderingContext2D, i: number, { x, y, a, z, f }: Look) {
-    const path = this.paths[i]!, b = this.boxes[i]!, shadow = this.shadows[i]!, k = 1 + 0.045 * z
+    const path = this.paths[i]!, b = this.boxes[i]!, shadow = this.shadows[i]!, k = 1 + 0.06 * z, lens = g.getTransform(), s = lens.a
     // On edge, you see the thickness of the card.
-    const fx = (Math.abs(f) < 0.07 ? 0.07 * (f < 0 ? -1 : 1) : f) * k
-    const at = (dx: number, dy: number) => { g.save(); g.translate(x + dx, y + dy); g.rotate(a); g.scale(fx, k) }
+    const fx = (Math.abs(f) < 0.07 ? 0.07 * (f < 0 ? -1 : 1) : f) * k * s, c = Math.cos(a), n = Math.sin(a), ky = k * s
+    const at = (dx: number, dy: number) => g.setTransform(c * fx, n * fx, -n * ky, c * ky, lens.e + (x + dx) * s, lens.f + (y + dy) * s)
     const cast = (sheet: HTMLCanvasElement, dx: number, dy: number, alpha: number) => {
-      if (alpha <= 0.01) return
-      at(dx, dy); g.globalAlpha = alpha; g.drawImage(sheet, b.x - BLUR, b.y - BLUR, b.w + BLUR * 2, b.h + BLUR * 2); g.restore()
+      at(dx, dy); g.globalAlpha = alpha; g.drawImage(sheet, b.x - BLUR, b.y - BLUR, b.w + BLUR * 2, b.h + BLUR * 2)
     }
-    cast(shadow.near, 0.025 + 0.1 * z, 0.04 + 0.16 * z, 0.62 * Math.max(0, 1 - z * 1.1))
-    cast(shadow.far, 0.03 + 0.13 * z, 0.05 + 0.21 * z, 0.62 * Math.min(1, z * 1.6))
-    for (const d of [1, 0.5]) { at(0.018 * d, 0.034 * d); g.fillStyle = CORE; g.fill(path); g.restore() }
-    at(-0.009, -0.014); g.fillStyle = f < 0 ? '#d9cbb8' : '#fff4e6'; g.globalAlpha = 0.75; g.fill(path); g.restore()
+    // Resting pieces only need the near shadow, which matters when there are 200 of them.
+    const far = Math.max(0, Math.min(1, (z - 0.28) * 2))
+    if (far < 1) cast(shadow.near, 0.025 + 0.1 * z, 0.04 + 0.16 * z, 0.62 * (1 - far))
+    if (far > 0) cast(shadow.far, 0.03 + 0.15 * z, 0.05 + 0.24 * z, 0.74 * far)
+    g.globalAlpha = 1; g.fillStyle = CORE
+    for (const d of s > 90 ? [1, 0.5] : [0.8]) { at(0.018 * d, 0.034 * d); g.fill(path) }
+    at(-0.009, -0.014); g.fillStyle = f < 0 ? '#d9cbb8' : '#fff4e6'; g.globalAlpha = 0.75; g.fill(path); g.globalAlpha = 1
     at(0, 0)
     if (f > 0) g.drawImage(this.faces[i]!, b.x, b.y, b.w, b.h)
     else { g.fillStyle = this.back; g.fill(path); g.strokeStyle = 'rgb(50 32 24 / 0.35)'; g.lineWidth = 0.022; g.stroke(path) }
-    g.restore()
+    g.setTransform(lens)
   }
   /** Draws a piece that is in place: flat, with only the cut showing. */
   flat(g: CanvasRenderingContext2D, i: number, x: number, y: number) {

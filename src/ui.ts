@@ -148,7 +148,7 @@ export class UI {
     document.querySelectorAll('#levels .number').forEach((el, i) => { const { cols, rows } = gridFor(LEVELS[i]!.pieces, aspect); el.textContent = `${cols * rows} pieces` })
     $('#modes p').textContent = HOW[this.mode][1]
     const wide = innerWidth > innerHeight && innerWidth >= 640, room = $('#setup').clientWidth
-    const w = wide ? Math.min(460, room * 0.42) : Math.min(400, room - 60), h = wide ? innerHeight * 0.78 : Math.max(150, innerHeight - 510)
+    const w = wide ? Math.min(460, room * 0.42) : Math.min(400, room - 60), h = wide ? innerHeight * 0.78 : Math.max(104, innerHeight - 510)
     const k = Math.min(w / photo.width, h / photo.height), el = $<HTMLCanvasElement>('#preview'), g = el.getContext('2d')!, dpr = Math.min(3, devicePixelRatio)
     el.width = photo.width * k * dpr; el.height = photo.height * k * dpr; el.style.width = `${photo.width * k + 12}px`
     el.setAttribute('aria-label', `The photo, cut into ${nameOf(this.level)}`)

@@ -34,7 +34,7 @@ async function ask<T>(shelf: Shelf, write: boolean, run: (store: IDBObjectStore)
 }
 const put = async (shelf: Shelf, id: string, value: unknown) => {
   // A full disk mustn't stop the game.
-  try { await ask(shelf, true, (s) => s.put(value, id), (m) => m.set(id, value)); return true } catch (error) { console.warn(error); keeping = false; return false }
+  try { await ask(shelf, true, (s) => s.put(value, id), (m) => m.set(id, value)); keeping = !!(await database); return true } catch (error) { console.warn(error); keeping = false; return false }
 }
 
 export const save = (saved: Saved) => put('puzzles', saved.id, saved)
