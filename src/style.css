@@ -60,10 +60,11 @@ label.main { display: grid; place-items: center; min-width: 240px; min-height: 5
 #home h2 { font-size: 21px; text-align: center; margin-bottom: 12px; }
 #samples { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
 #shelf ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-#samples button, #shelf .open { display: block; width: 100%; padding: 6px 6px 9px; border-radius: 8px; background: var(--cream); color: var(--ink); text-align: left; box-shadow: 0 3px 0 #c9ad8b, 0 8px 16px rgb(28 13 24 / 0.35); transition: translate 0.15s, rotate 0.15s; }
+#samples button, #shelf .open { display: block; width: 100%; padding: 6px 6px 9px; border-radius: 8px; background: var(--cream); color: var(--ink); text-align: left; box-shadow: 0 3px 0 #c9ad8b, 0 8px 16px rgb(28 13 24 / 0.35); }
+#samples button, #shelf li { transition: translate 0.15s, rotate 0.15s; }
 #samples img, #shelf img { display: block; width: 100%; height: auto; border-radius: 4px; object-fit: cover; aspect-ratio: 3 / 4; background: #46293e; }
 #samples .name { display: block; margin: 7px 3px 0; font-size: 15px; line-height: 1.15; }
-@media (hover: hover) { #samples button:hover, #shelf .open:hover { background: var(--cream); translate: 0 -4px; rotate: -1deg; } }
+@media (hover: hover) { #samples button:hover, #shelf li:hover { translate: 0 -4px; rotate: -1deg; } }
 #shelf li { position: relative; width: calc((100% - 42px) / 4); }
 #shelf img { object-fit: contain; aspect-ratio: 1; }
 #shelf .name { display: block; margin: 8px 3px 0; font-size: 16px; line-height: 1.15; }
