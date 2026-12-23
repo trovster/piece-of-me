@@ -12,15 +12,17 @@ export class Input {
   private twisted = false
   private game: Game
   private el: HTMLElement
+  private cloth: HTMLElement
 
-  constructor(el: HTMLElement, game: Game, mute: () => void, leave: () => void) {
-    this.el = el; this.game = game
-    el.addEventListener('pointerdown', (e) => this.down(e))
-    el.addEventListener('pointermove', (e) => this.move(e))
-    el.addEventListener('pointerup', (e) => this.up(e))
-    el.addEventListener('pointercancel', (e) => this.up(e, true))
-    el.addEventListener('contextmenu', (e) => e.preventDefault())
-    el.addEventListener('wheel', (e) => {
+  /** `el` takes the keys. `cloth` is around it and takes the fingers, because the switch for vibration lies on top of `el`. */
+  constructor(el: HTMLElement, cloth: HTMLElement, game: Game, mute: () => void, leave: () => void) {
+    this.el = el; this.cloth = cloth; this.game = game
+    cloth.addEventListener('pointerdown', (e) => this.down(e))
+    cloth.addEventListener('pointermove', (e) => this.move(e))
+    cloth.addEventListener('pointerup', (e) => this.up(e))
+    cloth.addEventListener('pointercancel', (e) => this.up(e, true))
+    cloth.addEventListener('contextmenu', (e) => e.preventDefault())
+    cloth.addEventListener('wheel', (e) => {
       e.preventDefault()
       const by = e.deltaY * (e.deltaMode ? 20 : 1)
       if (game.holding && game.turns) { this.twisted = true; game.twist(by * 0.0035) } else if (!game.holding) { const p = this.point(e); game.zoom(Math.exp(-by * (e.ctrlKey ? 0.01 : 0.0016)), p.x, p.y) }
@@ -52,7 +54,7 @@ export class Input {
     e.preventDefault()
     this.el.focus({ preventScroll: true })
     const { x, y } = this.point(e), { game } = this
-    try { this.el.setPointerCapture(e.pointerId) } catch { /* The finger has already gone. */ }
+    try { this.cloth.setPointerCapture(e.pointerId) } catch { /* The finger has already gone. */ }
     this.fingers.set(e.pointerId, { x, y, fromX: x, fromY: y, at: e.timeStamp })
     if (this.fingers.size === 1) {
       this.main = e.pointerId; this.moved = this.twisted = false

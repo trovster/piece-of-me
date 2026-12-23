@@ -1,6 +1,7 @@
 import { Game } from './game/Game.ts'
 import { Input } from './game/Input.ts'
 import { Sound, readMuted, saveMuted } from './game/Sound.ts'
+import { Haptics } from './Haptics.ts'
 import { PhotoError, SAMPLES, loadPhoto, loadSample, pack, sampleUrl } from './photo.ts'
 import { LEVELS, cut, gridFor } from './sim/Cut.ts'
 import type { Level } from './sim/Cut.ts'
@@ -35,13 +36,13 @@ export class UI {
 
   constructor(ready: () => void) {
     const canvas = $<HTMLCanvasElement>('#table')
-    this.game = new Game(canvas, $('#area'), {
+    this.game = new Game(canvas, $('#area'), new Haptics($('#cloth')), {
       changed: () => this.keep(),
       placed: () => { this.count(); $('#toast').classList.remove('on'); clearTimeout(this.picturing); this.picturing = window.setTimeout(() => this.keep(true), 500) },
       finished: () => this.show('done'),
       say: (text) => { $('#live').textContent = text },
     }, () => { ready(); this.app.classList.toggle('zoomed', this.game.zoomed) })
-    new Input(canvas, this.game, () => this.mute(), () => $('#leave').focus())
+    new Input(canvas, $('#cloth'), this.game, () => this.mute(), () => $('#leave').focus())
 
     // iOS only lets sound start inside a touch.
     const wake = () => {

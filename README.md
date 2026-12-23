@@ -55,6 +55,7 @@ The cut is a function, not data: the same seed always gives the same pieces. A s
 
 - `src/sim/`: the cut (`Cut.ts`), the table (`Table.ts`) and how a held piece moves (`Weight.ts`). It never touches the screen, so tests can run it.
 - `src/game/`: cutting the photo into pieces (`Pieces.ts`), the table on the screen (`Game.ts`), fingers, mouse and keys (`Input.ts`), and the synthesised sound.
+- `src/Haptics.ts`: vibration on Android and iPhones, shared with the other games. The patterns are `FEEL` in `src/game/Game.ts`. An iPhone only vibrates when a finger on the screen moves, however slightly, or lifts after a short press, so a piece that you drag home clicks in without it.
 - `src/photo.ts`, `src/store.ts` and `src/ui.ts`: opening photos, saving puzzles in IndexedDB, and the screens.
 
 ## GitHub Pages

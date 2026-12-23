@@ -29,6 +29,7 @@ h2, legend, .main, .name { font-family: var(--title); font-weight: 400; }
 .mouse { display: none; }
 @media (hover: hover) and (pointer: fine) { .mouse { display: inline; } }
 
+#cloth { position: absolute; inset: 0; touch-action: none; }
 #table { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 /* Where the table goes: clear of the notch, the home indicator and the buttons. */
 #area { position: absolute; inset: calc(56px + var(--top)) calc(8px + var(--right)) calc(8px + var(--bottom)) calc(8px + var(--left)); pointer-events: none; visibility: hidden; }

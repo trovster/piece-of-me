@@ -1,3 +1,4 @@
+import type { Haptics } from '../Haptics.ts'
 import { cut as cutUp, home } from '../sim/Cut.ts'
 import type { Cut } from '../sim/Cut.ts'
 import { clicks, keepOn, lift, pick, place, quarter, wrap } from '../sim/Table.ts'
@@ -8,6 +9,8 @@ import type { Look } from './Pieces.ts'
 import type { Sound } from './Sound.ts'
 
 export const FELT = '#5b3a52'
+/** Vibration: milliseconds on, off, on… */
+const FEEL = { lift: [10], turn: [15], click: [20], finish: [30, 60, 30, 60, 90] }
 interface Move { from: Look; to: Look; t: number; dur: number; /** How long it takes to land, if not all of `dur`. */ fall?: number; /** How high it hops on the way. */ hop: number; done?: () => void; land?: () => void }
 interface View { scale: number; x: number; y: number }
 interface Hooks {
@@ -48,14 +51,15 @@ export class Game {
   private last = 0
   private el: HTMLCanvasElement
   private area: HTMLElement
+  private haptics: Haptics
   private hooks: Hooks
   private box = { x: 0, y: 0, w: 1, h: 1 }
   private dpr = 1
   private onFrame: () => void
 
   /** `area` is an element over the part of the canvas that is clear of the buttons and the notch. */
-  constructor(el: HTMLCanvasElement, area: HTMLElement, hooks: Hooks, onFrame: () => void) {
-    this.el = el; this.area = area; this.hooks = hooks; this.onFrame = onFrame
+  constructor(el: HTMLCanvasElement, area: HTMLElement, haptics: Haptics, hooks: Hooks, onFrame: () => void) {
+    this.el = el; this.area = area; this.haptics = haptics; this.hooks = hooks; this.onFrame = onFrame
     this.g = el.getContext('2d', { alpha: false })!
     this.felt = this.g.createPattern(grain(320, FELT, 6500, 0.075, 6), 'repeat')!
     new ResizeObserver(() => this.resize()).observe(el)
@@ -183,7 +187,7 @@ export class Game {
     this.hand = { i, hold: new Hand(p, x, y, heft(z.level), calmly.matches), x, y, keys }
     this.chosen = keys ? i : -1
     lift(z.loose, i)
-    this.sound?.lift(heft(z.level))
+    this.sound?.lift(heft(z.level)); this.haptics.play(FEEL.lift)
     this.touch()
   }
   carry(px: number, py: number) { if (this.hand) { this.hand.x = px; this.hand.y = py; this.wake() } }
@@ -206,6 +210,7 @@ export class Game {
   private turn(i: number, from: Look) {
     const z = this.puzzle!, p = z.pieces[i]!, weight = heft(z.level)
     this.stack()
+    if (!p.up || this.turns) this.haptics.play(FEEL.turn)
     if (!p.up) {
       p.up = true
       this.move(i, from, mix(0.22, 0.3, weight), 0.7, () => this.sound?.slap(weight))
@@ -241,10 +246,11 @@ export class Game {
   private clickIn(i: number, from: Look) {
     const z = this.puzzle!, weight = heft(z.level)
     place(z, this.cut, i)
+    this.haptics.play(FEEL.click) // now, not when it lands: an iPhone can't vibrate once the finger has gone
     const to = { ...this.lying(i), z: 0 }
     to.a = from.a - wrap(from.a)
     this.move(i, from, 0.11, 0, () => {
-      this.sound?.click(weight); navigator.vibrate?.(12)
+      this.sound?.click(weight)
       this.glows.set(i, 1)
       if (!z.loose.length) this.finish()
     }, to)
@@ -254,6 +260,7 @@ export class Game {
   }
   private finish() {
     this.ended = true
+    this.haptics.play(FEEL.finish)
     this.fade = -0.35
     this.wake()
   }
