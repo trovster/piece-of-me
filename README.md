@@ -4,6 +4,10 @@
 
 > **Your photos, in pieces. Put them back together.**
 
+[![Play Piece of Me](play-the-game.svg)](https://piece-of-me.games.trovster.com/)
+<br>
+[Find out more](https://games.trovster.com/piece-of-me/)
+
 A jigsaw made from any photo you like. Choose one of yours, or borrow one of the four that come with it, and tip the pieces out onto the table. Your photos never leave your device.
 
 You choose how long you've got, and how hard it should be:
